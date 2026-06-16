@@ -1,0 +1,257 @@
+import React, { useState } from 'react';
+import { CheckCircle, XCircle, RotateCcw, Trophy } from 'lucide-react';
+
+const PythonQuiz = () => {
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState('');
+  const [showResult, setShowResult] = useState(false);
+  const [score, setScore] = useState(0);
+  const [answeredQuestions, setAnsweredQuestions] = useState([]);
+  const [quizComplete, setQuizComplete] = useState(false);
+
+  const questions = [
+    {
+      id: 1,
+      question: "What will this code output?",
+      code: `x = [1, 2, 3]
+y = x
+y.append(4)
+print(x)`,
+      options: ["[1, 2, 3]", "[1, 2, 3, 4]", "Error", "None"],
+      correct: "[1, 2, 3, 4]",
+      explanation: "Lists are mutable objects. When you assign y = x, both variables point to the same list object. Modifying y also modifies x."
+    },
+    {
+      id: 2,
+      question: "Which of these creates a dictionary comprehension correctly?",
+      code: "",
+      options: [
+        "{x: x**2 for x in range(5)}",
+        "[x: x**2 for x in range(5)]",
+        "(x: x**2 for x in range(5))",
+        "{x, x**2 for x in range(5)}"
+      ],
+      correct: "{x: x**2 for x in range(5)}",
+      explanation: "Dictionary comprehensions use curly braces {} with key: value pairs separated by a colon."
+    },
+    {
+      id: 3,
+      question: "What's the result of this code?",
+      code: `def func(a, b=[]):
+    b.append(a)
+    return b
+
+print(func(1))
+print(func(2))`,
+      options: ["[1]\\n[2]", "[1]\\n[1, 2]", "Error", "[1, 2]\\n[1, 2]"],
+      correct: "[1]\\n[1, 2]",
+      explanation: "Mutable default arguments are dangerous! The list b=[] is created once when the function is defined, not each time it's called. This is a common Python gotcha."
+    },
+    {
+      id: 4,
+      question: "Which method removes and returns the last item from a list?",
+      code: "",
+      options: ["remove()", "pop()", "delete()", "clear()"],
+      correct: "pop()",
+      explanation: "pop() removes and returns the last item (or item at specified index). remove() removes the first occurrence of a value. delete and clear() don't return the removed item."
+    },
+    {
+      id: 5,
+      question: "What will this print?",
+      code: `for i in range(3):
+    for j in range(2):
+        if i == j:
+            break
+    else:
+        print(f"i={i}")`,
+      options: ["i=0\\ni=1\\ni=2", "i=1\\ni=2", "i=2", "Nothing"],
+      correct: "i=1\\ni=2",
+      explanation: "The else clause on a for loop executes when the loop completes normally (not via break). When i=0 and j=0, break is executed, so else is skipped. For i=1 and i=2, the inner loop completes normally."
+    }
+  ];
+
+  const handleAnswerSelect = (answer) => {
+    setSelectedAnswer(answer);
+  };
+
+  const handleSubmit = () => {
+    const isCorrect = selectedAnswer === questions[currentQuestion].correct;
+    const newAnsweredQuestion = {
+      ...questions[currentQuestion],
+      userAnswer: selectedAnswer,
+      isCorrect
+    };
+    
+    setAnsweredQuestions([...answeredQuestions, newAnsweredQuestion]);
+    
+    if (isCorrect) {
+      setScore(score + 1);
+    }
+    
+    setShowResult(true);
+  };
+
+  const handleNext = () => {
+    if (currentQuestion < questions.length - 1) {
+      setCurrentQuestion(currentQuestion + 1);
+      setSelectedAnswer('');
+      setShowResult(false);
+    } else {
+      setQuizComplete(true);
+    }
+  };
+
+  const handleRestart = () => {
+    setCurrentQuestion(0);
+    setSelectedAnswer('');
+    setShowResult(false);
+    setScore(0);
+    setAnsweredQuestions([]);
+    setQuizComplete(false);
+  };
+
+  if (quizComplete) {
+    const percentage = (score / questions.length * 100).toFixed(0);
+    return (
+      <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+        <div className="text-center mb-6">
+          <Trophy className="mx-auto h-16 w-16 text-yellow-500 mb-4" />
+          <h2 className="text-3xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
+          <p className="text-xl text-gray-600">
+            You scored {score} out of {questions.length} ({percentage}%)
+          </p>
+        </div>
+        
+        <div className="space-y-4 mb-6">
+          {answeredQuestions.map((q, index) => (
+            <div key={q.id} className="border rounded-lg p-4">
+              <div className="flex items-center mb-2">
+                {q.isCorrect ? (
+                  <CheckCircle className="h-5 w-5 text-green-500 mr-2" />
+                ) : (
+                  <XCircle className="h-5 w-5 text-red-500 mr-2" />
+                )}
+                <span className="font-semibold">Question {index + 1}</span>
+              </div>
+              {!q.isCorrect && (
+                <div className="text-sm text-gray-600 ml-7">
+                  <p><strong>Your answer:</strong> {q.userAnswer}</p>
+                  <p><strong>Correct answer:</strong> {q.correct}</p>
+                  <p><strong>Explanation:</strong> {q.explanation}</p>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        
+        <button
+          onClick={handleRestart}
+          className="w-full flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+        >
+          <RotateCcw className="h-4 w-4 mr-2" />
+          Take Quiz Again
+        </button>
+      </div>
+    );
+  }
+
+  const question = questions[currentQuestion];
+
+  return (
+    <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+      <div className="mb-6">
+        <div className="flex justify-between items-center mb-4">
+          <h1 className="text-2xl font-bold text-gray-800">Python Quiz</h1>
+          <span className="text-sm text-gray-500">
+            Question {currentQuestion + 1} of {questions.length}
+          </span>
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-2">
+          <div 
+            className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+            style={{ width: `${((currentQuestion + 1) / questions.length) * 100}%` }}
+          ></div>
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <h2 className="text-lg font-semibold mb-4">{question.question}</h2>
+        
+        {question.code && (
+          <div className="bg-gray-100 rounded-lg p-4 mb-4">
+            <pre className="text-sm font-mono text-gray-800 whitespace-pre-wrap">
+              {question.code}
+            </pre>
+          </div>
+        )}
+
+        <div className="space-y-2">
+          {question.options.map((option, index) => (
+            <label
+              key={index}
+              className="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-gray-50 transition-colors"
+            >
+              <input
+                type="radio"
+                name="answer"
+                value={option}
+                checked={selectedAnswer === option}
+                onChange={() => handleAnswerSelect(option)}
+                className="mr-3"
+              />
+              <span className="font-mono text-sm">{option}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {!showResult ? (
+        <button
+          onClick={handleSubmit}
+          disabled={!selectedAnswer}
+          className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+        >
+          Submit Answer
+        </button>
+      ) : (
+        <div className="space-y-4">
+          <div className={`p-4 rounded-lg ${
+            selectedAnswer === question.correct 
+              ? 'bg-green-100 border border-green-300' 
+              : 'bg-red-100 border border-red-300'
+          }`}>
+            <div className="flex items-center mb-2">
+              {selectedAnswer === question.correct ? (
+                <CheckCircle className="h-5 w-5 text-green-600 mr-2" />
+              ) : (
+                <XCircle className="h-5 w-5 text-red-600 mr-2" />
+              )}
+              <span className="font-semibold">
+                {selectedAnswer === question.correct ? 'Correct!' : 'Incorrect'}
+              </span>
+            </div>
+            <p className="text-sm text-gray-700">{question.explanation}</p>
+            {selectedAnswer !== question.correct && (
+              <p className="text-sm text-gray-700 mt-2">
+                <strong>Correct answer:</strong> {question.correct}
+              </p>
+            )}
+          </div>
+          
+          <button
+            onClick={handleNext}
+            className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            {currentQuestion < questions.length - 1 ? 'Next Question' : 'Finish Quiz'}
+          </button>
+        </div>
+      )}
+      
+      <div className="mt-4 text-center text-sm text-gray-500">
+        Score: {score}/{answeredQuestions.length}
+      </div>
+    </div>
+  );
+};
+
+export default PythonQuiz;
